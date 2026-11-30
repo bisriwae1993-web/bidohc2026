@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BI DOHC SMART</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { background: radial-gradient(circle at top, #1f0a0a 0%, #090b10 45%, #06080c 100%); color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px; }
+  .container { width: 100%; max-width: 390px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  
+  /* Header Title */
+  .header { text-align: center; margin-bottom: 4px; }
+  .title-top { font-size: 26px; font-weight: 900; font-style: italic; letter-spacing: 1.5px; color: #f5f7fa; text-shadow: 0 0 12px rgba(255,255,255,0.35); }
+  .title-bot { font-size: 27px; font-weight: 900; font-style: italic; letter-spacing: 2px; color: #ff2a2a; text-shadow: 0 0 16px rgba(255, 42, 42, 0.85); margin-top: -4px; }
+
+  /* Status Box */
+  .status-box { width: 100%; border-radius: 16px; border: 2px solid #28e070; background: rgba(20, 45, 32, 0.45); box-shadow: 0 0 18px rgba(40, 224, 112, 0.35), inset 0 0 12px rgba(40, 224, 112, 0.15); padding: 14px 18px; display: flex; align-items: center; gap: 16px; transition: all 0.3s ease; }
+  .status-box.off { border-color: #3b4659; background: rgba(18, 24, 36, 0.6); box-shadow: 0 0 12px rgba(0,0,0,0.5); }
+  .status-icon { width: 42px; height: 42px; border-radius: 50%; background: #28e070; color: #08120c; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; box-shadow: 0 0 14px rgba(40, 224, 112, 0.8); flex-shrink: 0; transition: all 0.3s ease; }
+  .status-box.off .status-icon { background: #3b4659; color: #9aa5b8; box-shadow: none; }
+  .status-text small { display: block; font-size: 13px; color: #b8c4d4; margin-bottom: 2px; }
+  .status-text strong { font-size: 18px; color: #4dff91; letter-spacing: 0.4px; text-shadow: 0 0 8px rgba(77, 255, 145, 0.5); }
+  .status-box.off .status-text strong { color: #cbd5e1; text-shadow: none; }
+
+  /* Kontak Toggle Panel */
+  .kontak-box { width: 100%; border-radius: 16px; border: 1.5px solid #4a5568; background: rgba(16, 22, 34, 0.75); box-shadow: 0 0 14px rgba(0, 170, 255, 0.12); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+  .kontak-label { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; letter-spacing: 1px; color: #f1f5f9; }
+  .toggle-pill { width: 92px; height: 38px; border-radius: 20px; background: #1e293b; border: 1.5px solid #475569; position: relative; display: flex; align-items: center; padding: 3px; transition: all 0.3s ease; }
+  .toggle-pill.active { background: linear-gradient(90deg, #16a34a, #22c55e); border-color: #4ade80; box-shadow: 0 0 16px rgba(34, 197, 94, 0.7); }
+  .toggle-text { font-size: 13px; font-weight: 800; width: 100%; padding: 0 12px; color: #94a3b8; text-align: right; }
+  .toggle-pill.active .toggle-text { color: #fff; text-align: left; }
+  .toggle-knob { width: 30px; height: 30px; border-radius: 50%; background: #cbd5e1; position: absolute; left: 4px; transition: all 0.3s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+  .toggle-pill.active .toggle-knob { left: 56px; background: #ffffff; box-shadow: 0 0 10px #fff; }
+
+  /* Center Engine Circle & Wings */
+  .engine-area { width: 100%; position: relative; display: flex; align-items: center; justify-content: center; margin: 10px 0; }
+  .wings { position: absolute; width: 100%; height: 68px; border-top: 2px solid #00d2ff; border-bottom: 2px solid #00d2ff; box-shadow: 0 0 14px rgba(0, 210, 255, 0.35), inset 0 0 14px rgba(0, 210, 255, 0.2); border-radius: 10px; z-index: 1; transition: all 0.3s ease; }
+  .wings.running { border-color: #ff9900; box-shadow: 0 0 16px rgba(255, 153, 0, 0.45), inset 0 0 14px rgba(255, 153, 0, 0.25); }
+  .engine-btn { width: 176px; height: 176px; border-radius: 50%; background: radial-gradient(circle, #182030 0%, #0b0f17 85%); border: 5px solid #ff9900; box-shadow: 0 0 28px rgba(255, 153, 0, 0.8), inset 0 0 20px rgba(255, 153, 0, 0.45); z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.3s ease, border-color 0.3s ease; }
+  .engine-btn:active { transform: scale(0.95); }
+  .engine-btn.standby { border-color: #00d2ff; box-shadow: 0 0 22px rgba(0, 210, 255, 0.55), inset 0 0 16px rgba(0, 210, 255, 0.25); }
+  .engine-title { font-size: 19px; font-weight: 900; line-height: 1.15; text-align: center; color: #ffffff; letter-spacing: 1px; text-shadow: 0 0 10px rgba(255,255,255,0.6); margin-bottom: 8px; }
+  .power-svg { width: 42px; height: 42px; stroke: #ffffff; filter: drop-shadow(0 0 8px rgba(255,255,255,0.85)); }
+
+  /* Voice Command Bar */
+  .voice-btn { width: 100%; border-radius: 16px; border: 2px solid #00c3ff; background: rgba(10, 25, 42, 0.75); box-shadow: 0 0 16px rgba(0, 195, 255, 0.35), inset 0 0 10px rgba(0, 195, 255, 0.15); padding: 15px 20px; display: flex; align-items: center; gap: 16px; cursor: pointer; transition: all 0.2s ease; }
+  .voice-btn:active, .voice-btn.listening { border-color: #ff3b3b; box-shadow: 0 0 22px rgba(255, 59, 59, 0.7); background: rgba(45, 15, 20, 0.85); }
+  .mic-icon { width: 24px; height: 24px; fill: #38bdf8; filter: drop-shadow(0 0 6px #38bdf8); }
+  .voice-btn.listening .mic-icon { fill: #ff4d4d; filter: drop-shadow(0 0 6px #ff4d4d); }
+  .voice-label { font-size: 16px; font-weight: 800; font-style: italic; letter-spacing: 1px; color: #f8fafc; }
+
+  /* Info / Feedback Text */
+  .notif-text { font-size: 14px; font-weight: 600; color: #7dd3fc; text-align: center; min-height: 20px; text-shadow: 0 0 8px rgba(125, 211, 252, 0.5); }
+  .audio-bar { display: flex; gap: 10px; margin-top: 2px; }
+  .mini-btn { background: rgba(30, 41, 59, 0.8); border: 1px solid #475569; color: #cbd5e1; padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="title-top">BI DOHC</div>
+    <div class="title-bot">SMART</div>
+  </div>
+
+  <div id="statusBox" class="status-box off">
+    <div id="statusIcon" class="status-icon">&#10003;</div>
+    <div class="status-text">
+      <small>Status:</small>
+      <strong id="statusLabel">Kontak Mati</strong>
+    </div>
+  </div>
+
+  <div class="kontak-box" onclick="toggleKontak()">
+    <div class="kontak-label">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="#cbd5e1"><path d="M16 7V3h-2v4h-4V3H8v4H6v7c0 2.21 1.79 4 4 4v3h4v-3c2.21 0 4-1.79 4-4V7h-2z"/></svg>
+      <span>KONTAK :</span>
+    </div>
+    <div id="togglePill" class="toggle-pill">
+      <span id="toggleText" class="toggle-text">OFF</span>
+      <div class="toggle-knob"></div>
+    </div>
+  </div>
+
+  <div class="engine-area">
+    <div id="wings" class="wings"></div>
+    <div id="engineBtn" class="engine-btn standby" onclick="tekanStarter()">
+      <div id="engineTitle" class="engine-title">START<br>ENGINE</div>
+      <svg class="power-svg" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+        <line x1="12" y1="2" x2="12" y2="12"></line>
+      </svg>
+    </div>
+  </div>
+
+  <div id="voiceBtn" class="voice-btn" onclick="mulaiSuara()">
+    <svg class="mic-icon" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+    <span id="voiceLabel" class="voice-label">PERINTAH SUARA...</span>
+  </div>
+
+  <div id="notifText" class="notif-text">Siap menerima perintah</div>
+
+  <div class="audio-bar">
+    <button class="mini-btn" onclick="tesSuara()">&#128266; Tes Suara</button>
+    <span id="ipInfo" class="mini-btn" style="cursor:default;">IP: 192.168.43.105</span>
+  </div>
+</div>
+
+<script>
+  let kontakNyala = false;
+  let mesinHidup = false;
+  let waktuKonfirmasi = 0;
+
+  function bicara(teks) {
+    if (!teks) return;
+    document.getElementById('notifText').innerText = teks;
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(teks);
+      u.lang = 'id-ID';
+      u.rate = 1.0;
+      u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    }
+  }
+
+  function tesSuara() {
+    bicara("Sistem BI DOHC SMART aktif dan suara siap");
+  }
+
+  function toggleKontak() {
+    if (!kontakNyala) {
+      kontakNyala = true;
+      waktuKonfirmasi = 0;
+      bicara("oke");
+    } else {
+      const sekarang = Date.now();
+      if (sekarang - waktuKonfirmasi < 3500) {
+        kontakNyala = false;
+        mesinHidup = false;
+        waktuKonfirmasi = 0;
+        bicara("siap terima perintah lagi");
+      } else {
+        waktuKonfirmasi = sekarang;
+        bicara("Ketuk sekali lagi untuk mematikan");
+      }
+    }
+    updateTampilan();
+  }
+
+  function tekanStarter() {
+    if (mesinHidup && kontakNyala) {
+      bicara("Mesin sudah hidup");
+      return;
+    }
+    if (!kontakNyala) {
+      kontakNyala = true;
+      updateTampilan();
+      bicara("siap untuk jalan");
+      setTimeout(() => {
+        if (kontakNyala) {
+          mesinHidup = true;
+          updateTampilan();
+        }
+      }, 800);
+    } else {
+      mesinHidup = true;
+      updateTampilan();
+      bicara("siap untuk jalan");
+    }
+  }
+
+  function updateTampilan() {
+    const statusBox = document.getElementById('statusBox');
+    const statusLabel = document.getElementById('statusLabel');
+    const togglePill = document.getElementById('togglePill');
+    const toggleText = document.getElementById('toggleText');
+    const engineBtn = document.getElementById('engineBtn');
+    const engineTitle = document.getElementById('engineTitle');
+    const wings = document.getElementById('wings');
+
+    if (kontakNyala) {
+      statusBox.classList.remove('off');
+      togglePill.classList.add('active');
+      toggleText.innerText = "ON";
+      if (mesinHidup) {
+        statusLabel.innerText = "Mesin Berjalan";
+        engineBtn.classList.remove('standby');
+        wings.classList.add('running');
+        engineTitle.innerHTML = "ENGINE<br>RUNNING";
+      } else {
+        statusLabel.innerText = "Kontak Menyala";
+        engineBtn.classList.add('standby');
+        wings.classList.remove('running');
+        engineTitle.innerHTML = "START<br>ENGINE";
+      }
+    } else {
+      statusBox.classList.add('off');
+      togglePill.classList.remove('active');
+      toggleText.innerText = "OFF";
+      statusLabel.innerText = "Kontak Mati";
+      engineBtn.classList.add('standby');
+      wings.classList.remove('running');
+      engineTitle.innerHTML = "START<br>ENGINE";
+    }
+  }
+
+  function mulaiSuara() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      document.getElementById('notifText').innerText = "Browser tidak mendukung voice. Gunakan Chrome.";
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = 'id-ID';
+
+    const btn = document.getElementById('voiceBtn');
+    const lbl = document.getElementById('voiceLabel');
+    btn.classList.add('listening');
+    lbl.innerText = "MENDENGARKAN...";
+
+    rec.onresult = function(e) {
+      const hasil = e.results[0][0].transcript.toLowerCase();
+      document.getElementById('notifText').innerText = "Perintah: " + hasil;
+      if (hasil.includes("gas") || hasil.includes("ayo") || hasil.includes("otw") || hasil.includes("pergi")) {
+        tekanStarter();
+      } else if (hasil.includes("oke") || hasil.includes("sip") || hasil.includes("makasih")) {
+        kontakNyala = false;
+        mesinHidup = false;
+        updateTampilan();
+        bicara("nanti kita jalan lagi, ya");
+      } else if (hasil.includes("bro") || hasil.includes("hana") || hasil.includes("beb")) {
+        kontakNyala = true;
+        updateTampilan();
+        bicara("oke");
+      }
+    };
+    rec.onerror = () => { lbl.innerText = "PERINTAH SUARA..."; btn.classList.remove('listening'); };
+    rec.onend = () => { lbl.innerText = "PERINTAH SUARA..."; btn.classList.remove('listening'); };
+    rec.start();
+  }
+</script>
+</body>
+</html>
